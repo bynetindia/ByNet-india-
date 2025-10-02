@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoBro's Cafe Ultimate Digital Menu</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- QR Code Library CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <!-- Load Poppins & Inter fonts for a modern, stylish look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Define custom colors and theme variables */
+        :root {
+            --dobro-red: #D93616;
+            --dobro-red-dark: #b52b10;
+            --dobro-yellow: #FFC400;
+            --dobro-yellow-dark: #e6b100;
+        }
+
+        /* Use Poppins for main headings and Inter for body text */
+        .font-heading { font-family: 'Poppins', sans-serif; }
+        .font-body { font-family: 'Inter', sans-serif; }
+
+        .dobro-bg-red { background-color: var(--dobro-red); }
+        .dobro-text-red { color: var(--dobro-red); }
+        .dobro-bg-yellow { background-color: var(--dobro-yellow); }
+        .dobro-text-yellow { color: var(--dobro-yellow); }
+        .dobro-border-red { border-color: var(--dobro-red); }
+        .dobro-border-yellow { border-color: var(--dobro-yellow); }
+
+        /* Add a subtle gradient to the main CTA buttons */
+        .btn-gradient {
+            background-image: linear-gradient(to right, var(--dobro-red) 0%, var(--dobro-red-dark) 100%);
+            transition: transform 0.2s ease;
+        }
+        .btn-gradient:hover {
+            transform: scale(1.03);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        /* Header with a modern gradient and shadow */
+        .header-main {
+            background-image: linear-gradient(to right, #ffffff, #fff8e1);
+        }
+
+        /* Hide scrollbar for the horizontal category menu */
+        .category-scroll::-webkit-scrollbar { height: 0px; }
+        .category-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Eye-catching Floating Cart Button (FAB) */
+        .cart-fab {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            border: 3px solid white;
+        }
+        
+        /* Active button style for Pizza Size Selector */
+        .size-btn.active {
+            background-color: var(--dobro-red);
+            color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Revamped Item Card Styling */
+        .item-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .item-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Modern Chip Style for Navigation */
+        .nav-chip {
+            border: 1px solid #d1d5db;
+            background-color: #f9fafb;
+            color: #4b5563;
+            transition: all 0.2s;
+        }
+        .nav-chip.active {
+            border-color: var(--dobro-red);
+            background-color: var(--dobro-red);
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .nav-chip:hover:not(.active) {
+            background-color: #fee2e2;
+            color: var(--dobro-red);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-body text-gray-800">
+
+    <!-- Header & Sticky Category Navigation -->
+    <header class="sticky top-0 z-50 shadow-lg header-main">
+        <div class="p-4 text-center flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <!-- A more modern logo icon -->
+                <div class="h-10 w-10 rounded-full flex items-center justify-center dobro-bg-red text-white font-bold text-xl font-heading">D</div>
+                <h1 class="text-2xl md:text-3xl font-heading font-black tracking-tight text-gray-900">DoBro's Cafe</h1>
+            </div>
+             <p class="text-xs md:text-sm dobro-text-red font-semibold italic hidden sm:block">Fresh & Fast Food</p>
+        </div>
+
+        <!-- Category Scroll Bar -->
+        <nav id="category-nav" class="bg-white border-b border-t border-gray-200 overflow-x-auto whitespace-nowrap category-scroll">
+            <div class="flex p-3 space-x-3">
+                <!-- Nav items with a more modern chip design -->
+                <button onclick="scrollToSection('Pizzas')" class="nav-chip px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap active">🍕 Pizzas</button>
+                <button onclick="scrollToSection('Burgers')" class="nav-chip px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">🍔 Burgers</button>
+                <button onclick="scrollToSection('Sandwiches')" class="nav-chip px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">🥪 Sandwiches</button>
+                <button onclick="scrollToSection('Pastas')" class="nav-chip px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">🍝 Pastas</button>
+                <button onclick="scrollToSection('Calzones')" class="nav-chip px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">🥨 Snacks & Calzones</button>
+                <button onclick="scrollToSection('Beverages')" class="nav-chip px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">🥤 Cold Drinks</button>
+                <button onclick="scrollToSection('HotBeverages')" class="nav-chip px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">☕ Hot Drinks</button>
+                <button onclick="scrollToSection('Maggi')" class="nav-chip px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">🍜 Maggi</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Menu Content -->
+    <main class="p-4 md:p-8 max-w-4xl mx-auto pb-32">
+        
+        <div id="menu-container">
+            <!-- Dynamic menu rendering goes here -->
+        </div>
+
+        <!-- Customer Details Modal -->
+        <section id="customer-details" class="fixed inset-0 bg-black/60 z-[60] hidden overflow-y-auto pt-10" onclick="if(event.target.id === 'customer-details') toggleCustomerDetails(false);">
+            <div class="bg-white p-6 rounded-xl mx-auto mt-10 max-w-md shadow-2xl" onclick="event.stopPropagation();">
+                <h3 class="text-2xl font-bold font-heading dobro-text-red mb-4 border-b pb-2">Complete Your Order</h3>
+                
+                <div class="space-y-4">
+                    <input type="text" id="customer-name" placeholder="Your Name" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-[var(--dobro-yellow)]" required>
+                    <textarea id="delivery-address" placeholder="Delivery Address" rows="3" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-[var(--dobro-yellow)]" required></textarea>
+                    <textarea id="special-instructions" placeholder="Any special instructions? (e.g. No onion)" rows="2" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-[var(--dobro-yellow)]"></textarea>
+
+                    <h4 class="font-semibold mt-4 text-gray-700">Payment Mode:</h4>
+                    <div class="flex space-x-6">
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="payment-mode" value="COD" checked class="form-radio text-red-600 h-5 w-5">
+                            <span>Cash on Delivery</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="payment-mode" value="Online" class="form-radio text-red-600 h-5 w-5">
+                            <span>Online Payment (UPI)</span>
+                        </label>
+                    </div>
+
+                    <button onclick="handleOrderPlacement()" class="w-full btn-gradient text-white py-3 rounded-xl font-bold text-lg mt-6 shadow-lg">
+                        Proceed to Order
+                    </button>
+                    <button onclick="toggleCustomerDetails(false)" class="w-full text-gray-600 bg-gray-100 py-2 rounded-xl font-semibold mt-2 hover:bg-gray-200 transition duration-200">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- UPI Payment Modal -->
+        <section id="payment-details" class="fixed inset-0 bg-black/60 z-[70] hidden overflow-y-auto pt-10" onclick="if(event.target.id === 'payment-details') togglePaymentModal(false);">
+            <div class="bg-white p-6 rounded-xl mx-auto mt-10 max-w-sm shadow-2xl" onclick="event.stopPropagation();">
+                <h3 class="text-2xl font-bold font-heading dobro-text-red mb-4 border-b pb-2 text-center">Scan & Pay via UPI</h3>
+                
+                <div id="payment-content" class="text-center">
+                    <p class="mb-2 text-base font-semibold">Total Amount Due:</p>
+                    <span id="upi-amount-display" class="text-5xl font-black dobro-text-red mb-6 inline-block font-heading">₹ 0</span>
+                    
+                    <div id="qrcode-container" class="p-4 bg-white shadow-inner rounded-lg mx-auto w-48 h-48 mb-4 border border-gray-200 flex items-center justify-center">
+                        <!-- QR Code will be drawn here -->
+                    </div>
+
+                    <p class="text-xs text-gray-600 mb-4">Scan the code or click the button below to pay.</p>
+
+                    <button id="upi-pay-button" onclick="initiatePaymentAndConfirmation()" class="w-full btn-gradient text-white py-3 rounded-xl font-bold text-lg mt-2 shadow-lg" data-upi-link="">
+                        Pay Now via UPI App
+                    </button>
+                    
+                    <p class="mt-4 text-xs text-gray-500">
+                        **Important:** After payment, your order details will open on WhatsApp for final confirmation.
+                    </p>
+                    
+                    <button onclick="togglePaymentModal(false); toggleCustomerDetails(true);" class="w-full text-gray-600 bg-gray-100 py-2 rounded-xl font-semibold mt-3 hover:bg-gray-200 transition duration-200">
+                        Change Payment Mode
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Cart Button (FAB) -->
+    <div id="cart-fab" class="cart-fab fixed bottom-4 right-4 dobro-bg-red text-white p-4 rounded-full shadow-xl cursor-pointer hover:bg-red-700 transition duration-300 flex items-center space-x-2" onclick="toggleCart();">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.72a2 2 0 0 0 2-1.58L23 6H6"/></svg>
+        <span id="cart-count" class="absolute top-0 right-0 transform translate-x-1/4 -translate-y-1/4 bg-red-800 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center border-2 border-white">0</span>
+        <span class="font-bold text-lg hidden md:inline">Cart:</span>
+        <span id="cart-total-display" class="font-extrabold text-xl hidden md:inline">₹ 0</span>
+    </div>
+
+    <!-- Full Cart Modal -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/60 z-[55] hidden flex justify-center items-end" onclick="toggleCart(false);">
+        <div class="bg-white w-full max-w-md max-h-[85vh] p-6 rounded-t-2xl shadow-2xl flex flex-col" onclick="event.stopPropagation();">
+            <h3 class="text-3xl font-black font-heading dobro-text-red mb-4 border-b-4 dobro-border-yellow pb-2 flex-shrink-0">Your Order</h3>
+            
+            <div id="cart-items-list" class="space-y-3 overflow-y-auto pr-2 flex-grow">
+                <!-- Cart items rendered here -->
+            </div>
+
+            <div class="mt-4 pt-4 border-t-2 border-gray-200 flex-shrink-0">
+                <!-- Subtotal, Delivery Charges, and Grand Total -->
+                <div class="space-y-2 text-sm font-semibold">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Subtotal</span>
+                        <span id="modal-cart-subtotal">₹ 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Delivery Charge</span>
+                        <span id="modal-delivery-charge">₹ 0</span>
+                    </div>
+                    <p id="delivery-charge-message" class="text-xs text-green-600 font-normal text-right"></p>
+                </div>
+                <div class="flex justify-between items-center text-2xl font-bold mt-2 pt-2 border-t">
+                    <span>Grand Total:</span>
+                    <span id="modal-cart-total" class="dobro-text-red">₹ 0</span>
+                </div>
+                
+                <button onclick="toggleCustomerDetails(true); toggleCart(false);" class="w-full btn-gradient text-white py-3 rounded-xl font-bold text-lg mt-4 shadow-lg" id="whatsapp-order-btn">
+                    Place Order on WhatsApp
+                </button>
+                <button onclick="toggleCart(false)" class="w-full text-gray-600 bg-gray-100 py-2 rounded-xl font-semibold mt-2 hover:bg-gray-200 transition duration-200">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Global State and Constants ---
+        const WHATSAPP_NUMBER = '9817787087';
+        const UPI_ID = 'arvind49@fifederal';
+        const UPI_NAME = 'Arvind';
+        const UPI_BASE_URL = `upi://pay?pn=${encodeURIComponent(UPI_NAME)}&pa=${UPI_ID}&cu=INR`;
+        const DELIVERY_CHARGE = 30;
+        const MIN_ORDER_FOR_FREE_DELIVERY = 249;
+
+        let cart = []; 
+        let uniqueIdCounter = 0;
+        let customerInfo = {}; // Stores name, address, payment mode, etc.
+
+        const menuItems = {
+            Pizzas: {
+                emoji: "🍕", items: [
+                { type: 'subheader', name: "Single Topping Pizzas (Regular 7\")" },
+                { name: "Capsicum Pizza", emoji: "🌶️", price: 69, baseId: 'capsicum' },
+                { name: "Golden Corn Pizza", emoji: "🌽", price: 69, baseId: 'corn' },
+                { name: "Onion Pizza", emoji: "🧅", price: 59, baseId: 'onion' },
+                { name: "Tomato Pizza", emoji: "🍅", price: 59, baseId: 'tomato' },
+                { name: "Paneer Pizza", emoji: "🧀", price: 79, baseId: 'paneer' },
+
+                { type: 'subheader', name: "Double Topping Pizzas (Regular 7\")" },
+                { name: "Onion Tomato Pizza", emoji: "🧅🍅", price: 89, baseId: 'onion-tomato' },
+                { name: "Onion & Capsicum Pizza", emoji: "🧅🌶️", price: 89, baseId: 'onion-capsicum' },
+                { name: "Corn & Capsicum Pizza", emoji: "🌽🌶️", price: 89, baseId: 'corn-capsicum' },
+                { name: "Corn & Onion Pizza", emoji: "🌽🧅", price: 89, baseId: 'corn-onion' },
+                { name: "Paneer & Onion Pizza", emoji: "🧀🧅", price: 99, baseId: 'paneer-onion' },
+
+                { type: 'subheader', name: "Special Pizzas (Select Size Below)" },
+                { name: "Double Cheese Margherita", emoji: "🧀🧀", prices: { R: 109, M: 149, L: 229 }, defaultSize: 'R', isSpecial: true },
+                { name: "Farmhouse Special Pizza", emoji: "🏡", prices: { R: 109, M: 149, L: 229 }, defaultSize: 'R', isSpecial: true },
+                { name: "Spicy Touch Pizza", emoji: "🔥", prices: { R: 109, M: 149, L: 229 }, defaultSize: 'R', isSpecial: true },
+                { name: "Makhani Gravy Pizza", emoji: "🧡", prices: { R: 109, M: 149, L: 229 }, defaultSize: 'R', isSpecial: true },
+                { name: "Tandoori Pizza Veg Loaded", emoji: "🌶️🔥", prices: { R: 119, M: 159, L: 239 }, defaultSize: 'R', isSpecial: true },
+                { name: "Chilli Paneer Pizza", emoji: "🌶️🧀", prices: { R: 119, M: 159, L: 239 }, defaultSize: 'R', isSpecial: true },
+            ]},
+            Burgers: {
+                emoji: "🍔", items: [
+                { name: "Aloo Tikki Burger", emoji: "🥔", price: 49, baseId: 'aloo-tikki' },
+                { name: "Cheese Burger", emoji: "🧀", price: 55, baseId: 'cheese-burger' },
+                { name: "Veg Herb Burger", emoji: "🌿", price: 59, baseId: 'herb' },
+                { name: "Pizza Burger", emoji: "🍕", price: 59, baseId: 'pizza-burger' },
+                { name: "Paneer Burger", emoji: "🧈", price: 69, baseId: 'paneer-burger' },
+                { name: "Tandoori Burger", emoji: "🔥", price: 59, baseId: 'tandoori-burger' },
+            ]},
+            Sandwiches: {
+                emoji: "🥪", items: [
+                { name: "Veg Grilled Sandwich", emoji: "🥦", price: 59, baseId: 'veg-grilled' },
+                { name: "Cheese Grilled Sandwich", emoji: "🧀", price: 79, baseId: 'cheese-grilled' },
+                { name: "Paneer Grilled Sandwich", emoji: "🧈", price: 89, baseId: 'paneer-grilled' },
+                { name: "Bombay Grilled Sandwich", emoji: "🇮🇳", price: 89, baseId: 'bombay' },
+                { name: "Tandoori Grilled Sandwich", emoji: "🔥", price: 79, baseId: 'tandoori-grilled' },
+                { name: "Makhani Grilled Sandwich", emoji: "🧡", price: 89, baseId: 'makhani-grilled' },
+            ]},
+            Pastas: {
+                emoji: "🍝", items: [
+                { name: "Tandoori Pasta", emoji: "🔥", price: 119, baseId: 'tandoori-pasta' },
+                { name: "Red Sauce Pasta", emoji: "🍅", price: 119, baseId: 'red-pasta' },
+                { name: "White Sauce Pasta", emoji: "🥛", price: 119, baseId: 'white-pasta' },
+                { name: "Mixed Sauce Pasta", emoji: "🌗", price: 139, baseId: 'mixed-pasta' },
+                { name: "Makhani Pasta", emoji: "🧡", price: 149, baseId: 'makhani-pasta' },
+            ]},
+            Calzones: {
+                emoji: "🥨", items: [
+                { type: 'subheader', name: "Calzones" },
+                { name: "Veg Calzone", emoji: "🥦", price: 79, baseId: 'veg-calzone' },
+                { name: "Spicy Calzone", emoji: "🌶️", price: 89, baseId: 'spicy-calzone' },
+                { name: "Cheese Calzone", emoji: "🧀", price: 99, baseId: 'cheese-calzone' },
+                { name: "Tandoori Sauce Calzone", emoji: "🔥", price: 99, baseId: 'tandoori-calzone' },
+                { type: 'subheader', name: "Snacks" },
+                { name: "Salted Fries", emoji: "🍟", price: 49, baseId: 'salted-fries' },
+                { name: "Peri Peri Fries", emoji: "🌶️🍟", price: 59, baseId: 'peri-fries' },
+                { name: "Cheese Fries", emoji: "🧀🍟", price: 89, baseId: 'cheese-fries' },
+                { name: "Stuffed Garlic Bread", emoji: "🧄", price: 89, baseId: 'stuffed-bread' },
+                { name: "Cheese Garlic Bread", emoji: "🧀🧄", price: 99, baseId: 'cheese-bread' },
+            ]},
+            Beverages: {
+                emoji: "🥤", items: [
+                { type: 'subheader', name: "Shakes & Cold Drinks" },
+                { name: "Cold Coffee", emoji: "🧊☕", price: 59, baseId: 'cold-coffee' },
+                { name: "Vanilla Shake", emoji: "🍦", price: 59, baseId: 'vanilla-shake' },
+                { name: "Strawberry Shake", emoji: "🍓", price: 59, baseId: 'strawberry-shake' },
+                { name: "Butterscotch Shake", emoji: "🧈", price: 69, baseId: 'butterscotch-shake' },
+                { name: "Chocolate Shake", emoji: "🍫", price: 79, baseId: 'chocolate-shake' },
+                { name: "Choco Lava", emoji: "🌋", price: 89, baseId: 'choco-lava' },
+            ]},
+            HotBeverages: {
+                emoji: "☕", items: [
+                { type: 'subheader', name: "Hot Beverages" },
+                { name: "Tea", emoji: "☕", price: 29, baseId: 'tea' },
+                { name: "Ginger Tea", emoji: "🫚", price: 39, baseId: 'ginger-tea' },
+                { name: "Masala Tea", emoji: "🇮🇳", price: 39, baseId: 'masala-tea' },
+                { name: "DoBro’s Special Tea", emoji: "✨", price: 49, baseId: 'special-tea' },
+                { name: "Hot Coffee", emoji: "☕", price: 39, baseId: 'hot-coffee' },
+                { name: "Chocolate Coffee", emoji: "🍫", price: 49, baseId: 'chocolate-coffee' },
+            ]},
+            Maggi: {
+                emoji: "🍜", items: [
+                { type: 'subheader', name: "Maggi" },
+                { name: "Plain Maggi", emoji: "🥢", price: 39, baseId: 'plain-maggi' },
+                { name: "Veggie Maggi", emoji: "🥕", price: 49, baseId: 'veggie-maggi' },
+                { name: "Cheesy Maggi", emoji: "🧀", price: 59, baseId: 'cheesy-maggi' },
+                { name: "Tandoori Maggi", emoji: "🔥", price: 79, baseId: 'tandoori-maggi' },
+                { name: "Garlic Chilli Maggi", emoji: "🧄🌶️", price: 79, baseId: 'garlic-chilli-maggi' },
+                { type: 'subheader', name: "Special Item" },
+                { name: "Special Bhel Puri", emoji: "🍚", price: 49, baseId: 'bhel-puri' },
+            ]},
+        };
+
+        // --- Core Functions ---
+
+        /** Renders the entire menu into the container. */
+        function renderMenu() {
+            const container = document.getElementById('menu-container');
+            let html = '';
+
+            for (const category in menuItems) {
+                const categoryData = menuItems[category];
+                
+                html += `<section id="${category}" class="mb-12 pt-4">`;
+                html += `<h2 class="text-3xl font-heading font-extrabold text-gray-900 border-b-4 dobro-border-yellow pb-3 mb-6">${categoryData.emoji} ${category.replace(/([A-Z])/g, ' $1').trim()}</h2>`;
+                html += '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
+                
+                categoryData.items.forEach(item => {
+                    if (item.type === 'subheader') {
+                        html += `<div class="col-span-1 md:col-span-2"><h3 class="text-xl font-bold font-heading text-gray-700 mt-4 mb-2">${item.name}</h3></div>`;
+                    } else if (item.isSpecial) {
+                        html += renderSpecialPizzaItem(item);
+                    } else {
+                        html += renderStandardMenuItem(item);
+                    }
+                });
+
+                html += '</div></section>';
+            }
+            container.innerHTML = html;
+        }
+
+        /** Renders a standard menu item card. */
+        function renderStandardMenuItem(item) {
+            const cartItem = cart.find(i => i.baseId === item.baseId);
+            const quantity = cartItem ? cartItem.quantity : 0;
+            const itemDisplayName = item.name + ' (Standard)';
+            
+            return `
+                <div class="item-card bg-white p-4 rounded-xl flex justify-between items-center" id="item-${item.baseId}">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900">${item.emoji} ${item.name}</h3>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <span class="text-xl font-black dobro-text-red">₹${item.price}</span>
+                        <div id="controls-${item.baseId}" class="flex items-center space-x-1">
+                            ${quantity > 0 ? `
+                                <button onclick="updateQuantityByBaseId('${item.baseId}', -1, '${itemDisplayName}', ${item.price})" class="dobro-text-red bg-white border border-gray-300 rounded-full h-8 w-8 flex items-center justify-center text-xl font-bold transition hover:bg-gray-100">-</button>
+                                <span class="font-bold text-lg w-5 text-center">${quantity}</span>
+                                <button onclick="updateQuantityByBaseId('${item.baseId}', 1, '${itemDisplayName}', ${item.price})" class="dobro-bg-red text-white rounded-full h-8 w-8 flex items-center justify-center text-xl font-bold transition hover:bg-red-700">+</button>
+                            ` : `
+                                <button onclick="updateQuantityByBaseId('${item.baseId}', 1, '${itemDisplayName}', ${item.price})" class="dobro-bg-red text-white p-2 rounded-full shadow-md hover:bg-red-700 transition duration-150">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /** Renders a Special Pizza item card. */
+        function renderSpecialPizzaItem(item) {
+            const prices = item.prices;
+            const nameId = item.name.replace(/\s/g, '-');
+            const defaultPrice = prices.R;
+            
+            return `
+                <div class="pizza-card item-card bg-white p-4 rounded-xl" data-name="${item.name}" data-base-id="${nameId}" data-selected-size="R" data-selected-price="${defaultPrice}">
+                    <h3 class="text-lg font-bold text-gray-900 mb-2">${item.emoji} ${item.name}</h3>
+                    <div class="flex justify-between items-center mb-3">
+                        <div id="${nameId}-sizes" class="flex space-x-1 bg-gray-100 p-1 rounded-full text-sm font-semibold shadow-inner">
+                            <button onclick="selectPizzaSize(this, 'R', ${prices.R})" class="size-btn px-3 py-1 rounded-full active">Reg</button>
+                            <button onclick="selectPizzaSize(this, 'M', ${prices.M})" class="size-btn px-3 py-1 rounded-full">Med</button>
+                            <button onclick="selectPizzaSize(this, 'L', ${prices.L})" class="size-btn px-3 py-1 rounded-full">Lrg</button>
+                        </div>
+                        <span id="${nameId}-price-display" class="text-xl font-black dobro-text-red ml-4">₹ ${defaultPrice}</span>
+                    </div>
+                    <div class="flex justify-end">
+                        <button onclick="addSpecialPizzaToCart('${item.name}', '${nameId}')" class="dobro-bg-yellow text-gray-900 px-3 py-2 rounded-xl font-bold shadow-md hover:bg-yellow-500 transition duration-150">Add to Cart</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function selectPizzaSize(button, size, price) {
+            const container = button.closest('.pizza-card');
+            const nameId = container.dataset.baseId;
+            const priceDisplay = document.getElementById(`${nameId}-price-display`);
+            container.querySelectorAll('.size-btn').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            priceDisplay.textContent = `₹ ${price}`;
+            container.dataset.selectedSize = size;
+            container.dataset.selectedPrice = price;
+        }
+
+        function addSpecialPizzaToCart(itemName, nameId) {
+            const container = document.querySelector(`.pizza-card[data-base-id="${nameId}"]`);
+            const selectedSize = container.dataset.selectedSize || 'R';
+            const selectedPrice = parseInt(container.dataset.selectedPrice || 0);
+            if (selectedPrice === 0) return;
+            const itemDisplayName = `${itemName} (${selectedSize})`;
+            uniqueIdCounter++;
+            cart.push({ id: uniqueIdCounter, baseId: nameId + selectedSize + uniqueIdCounter, name: itemDisplayName, price: selectedPrice, quantity: 1, totalPrice: selectedPrice });
+            updateCartDisplay();
+        }
+
+        function updateQuantityByBaseId(baseId, change, name, price) {
+            let itemIndex = cart.findIndex(item => item.baseId === baseId);
+            if (itemIndex > -1) {
+                cart[itemIndex].quantity += change;
+                if (cart[itemIndex].quantity < 1) cart.splice(itemIndex, 1);
+                else cart[itemIndex].totalPrice = cart[itemIndex].price * cart[itemIndex].quantity;
+            } else if (change === 1) {
+                uniqueIdCounter++;
+                cart.push({ id: uniqueIdCounter, baseId, name, price, quantity: 1, totalPrice: price });
+            }
+            updateCartDisplay();
+            updateMenuItemControls(baseId); 
+        }
+        
+        function updateMenuItemControls(baseId) {
+            const cartItem = cart.find(i => i.baseId === baseId);
+            const quantity = cartItem ? cartItem.quantity : 0;
+            const controlsContainer = document.getElementById(`controls-${baseId}`);
+            const itemElement = document.getElementById(`item-${baseId}`);
+            if (!controlsContainer || !itemElement) return;
+
+            const itemPrice = parseInt(itemElement.querySelector('.dobro-text-red').textContent.replace('₹', ''));
+            const itemName = itemElement.querySelector('h3').textContent.split(/ (.+)/)[1] || "";
+            const itemDisplayName = itemName + ' (Standard)';
+            
+            if (quantity > 0) {
+                controlsContainer.innerHTML = `<button onclick="updateQuantityByBaseId('${baseId}', -1, '${itemDisplayName}', ${itemPrice})" class="dobro-text-red bg-white border border-gray-300 rounded-full h-8 w-8 flex items-center justify-center text-xl font-bold transition hover:bg-gray-100">-</button><span class="font-bold text-lg w-5 text-center">${quantity}</span><button onclick="updateQuantityByBaseId('${baseId}', 1, '${itemDisplayName}', ${itemPrice})" class="dobro-bg-red text-white rounded-full h-8 w-8 flex items-center justify-center text-xl font-bold transition hover:bg-red-700">+</button>`;
+            } else {
+                 controlsContainer.innerHTML = `<button onclick="updateQuantityByBaseId('${baseId}', 1, '${itemDisplayName}', ${itemPrice})" class="dobro-bg-red text-white p-2 rounded-full shadow-md hover:bg-red-700 transition duration-150"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>`;
+            }
+        }
+
+        /** Recalculates total with delivery fee, updates FAB, and re-renders modal cart list. */
+        function updateCartDisplay() {
+            const subtotal = cart.reduce((sum, item) => sum + item.totalPrice, 0);
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            let deliveryCharge = 0;
+            const deliveryMsgEl = document.getElementById('delivery-charge-message');
+            if (subtotal > 0 && subtotal < MIN_ORDER_FOR_FREE_DELIVERY) {
+                deliveryCharge = DELIVERY_CHARGE;
+                const remaining = MIN_ORDER_FOR_FREE_DELIVERY - subtotal;
+                deliveryMsgEl.textContent = `Add ₹${remaining} more for FREE delivery.`;
+                deliveryMsgEl.className = 'text-xs text-red-600 font-normal text-right';
+            } else if (subtotal > 0) {
+                 deliveryMsgEl.textContent = 'Congrats! You get FREE delivery.';
+                 deliveryMsgEl.className = 'text-xs text-green-600 font-normal text-right';
+            } else {
+                deliveryMsgEl.textContent = '';
+            }
+
+            const grandTotal = subtotal + deliveryCharge;
+
+            // Update FAB
+            document.getElementById('cart-total-display').textContent = `₹ ${grandTotal}`;
+            document.getElementById('cart-count').textContent = totalItems;
+            document.getElementById('cart-fab').style.display = totalItems > 0 ? 'flex' : 'none';
+
+            // Update Modal
+            document.getElementById('modal-cart-subtotal').textContent = `₹ ${subtotal}`;
+            document.getElementById('modal-delivery-charge').textContent = `₹ ${deliveryCharge}`;
+            document.getElementById('modal-cart-total').textContent = `₹ ${grandTotal}`;
+            const list = document.getElementById('cart-items-list');
+            
+            if (totalItems === 0) {
+                list.innerHTML = '<p class="text-center text-gray-500 py-10">Your cart is empty!</p>';
+                document.getElementById('whatsapp-order-btn').disabled = true;
+            } else {
+                document.getElementById('whatsapp-order-btn').disabled = false;
+                list.innerHTML = cart.map(item => `
+                    <div class="flex justify-between items-center p-2 bg-white rounded-lg border border-gray-100">
+                        <div class="flex-1 min-w-0"><p class="font-semibold text-gray-900 text-sm truncate">${item.name}</p><p class="text-xs text-gray-500">@ ₹${item.price}</p></div>
+                        <div class="flex items-center space-x-2"><button onclick="updateCartQuantityById(${item.id}, -1)" class="dobro-text-red bg-white border border-gray-300 rounded-full h-7 w-7 flex items-center justify-center text-lg font-bold transition hover:bg-gray-100">-</button><span class="font-bold text-base w-5 text-center">${item.quantity}</span><button onclick="updateCartQuantityById(${item.id}, 1)" class="dobro-bg-red text-white rounded-full h-7 w-7 flex items-center justify-center text-lg font-bold transition hover:bg-red-700">+</button></div>
+                        <span class="text-base font-bold dobro-text-red ml-3 w-14 text-right">₹${item.totalPrice}</span>
+                    </div>`).join('');
+            }
+            
+            Object.values(menuItems).flatMap(c => c.items).filter(i => !i.isSpecial && i.baseId).forEach(item => {
+                updateMenuItemControls(item.baseId);
+            });
+        }
+        
+        function updateCartQuantityById(id, change) {
+            const itemIndex = cart.findIndex(item => item.id === id);
+            if (itemIndex > -1) {
+                const item = cart[itemIndex];
+                item.quantity += change;
+                if (item.quantity < 1) {
+                    const baseIdToRemove = item.baseId;
+                    cart.splice(itemIndex, 1);
+                    const isBaseItemStillInCart = cart.some(i => i.baseId === baseIdToRemove && !i.name.includes('('));
+                    if (!isBaseItemStillInCart) updateMenuItemControls(baseIdToRemove);
+                } else {
+                    item.totalPrice = item.price * item.quantity;
+                }
+                updateCartDisplay();
+            }
+        }
+
+        function toggleCart(show) { document.getElementById('cart-modal').classList.toggle('hidden', show === false); }
+        function toggleCustomerDetails(show) { document.getElementById('customer-details').classList.toggle('hidden', show === false); }
+        function togglePaymentModal(show) { document.getElementById('payment-details').classList.toggle('hidden', show === false); }
+
+        function handleOrderPlacement() {
+            const name = document.getElementById('customer-name').value;
+            const address = document.getElementById('delivery-address').value;
+            const instructions = document.getElementById('special-instructions').value;
+            const paymentMode = document.querySelector('input[name="payment-mode"]:checked')?.value;
+            
+            if (!name || !address) {
+                alert('Please enter both your Name and Delivery Address.');
+                return;
+            }
+            
+            const subtotal = cart.reduce((sum, item) => sum + item.totalPrice, 0);
+            let deliveryCharge = 0;
+            if (subtotal > 0 && subtotal < MIN_ORDER_FOR_FREE_DELIVERY) {
+                deliveryCharge = DELIVERY_CHARGE;
+            }
+            const grandTotal = subtotal + deliveryCharge;
+
+            customerInfo = { name, address, paymentMode, subtotal, deliveryCharge, grandTotal, instructions };
+            toggleCustomerDetails(false);
+
+            if (paymentMode === 'Online') {
+                generateUPIQrCode(grandTotal);
+                togglePaymentModal(true);
+            } else {
+                generateWhatsAppLink(false);
+            }
+        }
+
+        /** Generates the WhatsApp order link and opens it. */
+        function generateWhatsAppLink(isOnlinePayment) {
+            const { name, address, subtotal, deliveryCharge, grandTotal, instructions } = customerInfo;
+            const paymentMode = isOnlinePayment ? "Online (Pre-Paid - PENDING CONFIRMATION)" : "Cash (Pay on Delivery)";
+            const itemList = cart.map(item => `*${item.quantity}x* ${item.name} - ₹${item.totalPrice}`).join('\n');
+
+            const messageTemplate = `New Order from DoBro's Café 🍕🍔\n\n` +
+                `*ORDER SUMMARY*\n` + `----------------------------------\n` +
+                `✅ Items:\n${itemList}\n\n` +
+                `Subtotal: ₹${subtotal}\n` +
+                `Delivery Charge: ₹${deliveryCharge}\n` +
+                `💰 *GRAND TOTAL:* ₹${grandTotal}\n` +
+                `----------------------------------\n\n` +
+                `*CUSTOMER DETAILS*\n` +
+                `👤 Name: ${name}\n` +
+                `🏠 Address: ${address}\n` +
+                `💳 Payment Mode: ${paymentMode}\n` +
+                `📝 Instructions: ${instructions || "None"}\n\n` +
+                `_Please confirm delivery details and total._`;
+
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageTemplate)}`, '_blank');
+        }
+        
+        /** Generates the UPI deep link and QR code. */
+        function generateUPIQrCode(amount) {
+            const upiLink = `${UPI_BASE_URL}&am=${amount}`;
+            document.getElementById('upi-amount-display').textContent = `₹ ${amount}`;
+            document.getElementById('upi-pay-button').setAttribute('data-upi-link', upiLink);
+            const qrContainer = document.getElementById('qrcode-container');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, { text: upiLink, width: 160, height: 160, colorDark : "#000", colorLight : "#fff", correctLevel : QRCode.CorrectLevel.H });
+        }
+        
+        function initiatePaymentAndConfirmation() {
+            const upiLink = document.getElementById('upi-pay-button').getAttribute('data-upi-link');
+            if (!upiLink) return;
+            togglePaymentModal(false);
+            window.location.href = upiLink;
+            setTimeout(() => { generateWhatsAppLink(true); }, 500); 
+        }
+
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                document.querySelectorAll('.nav-chip').forEach(btn => btn.classList.remove('active'));
+                const targetButton = document.querySelector(`[onclick="scrollToSection('${id}')"]`);
+                if (targetButton) targetButton.classList.add('active');
+                
+                const headerHeight = document.querySelector('header').offsetHeight;
+                const offsetPosition = element.offsetTop - headerHeight - 10;
+                window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+            }
+        }
+
+        // --- Initialization ---
+        window.onload = function() {
+            renderMenu();
+            updateCartDisplay();
+            const firstChip = document.querySelector('.nav-chip');
+            if(firstChip) firstChip.classList.add('active');
+        };
+    </script>
+</body>
+</html>
+
